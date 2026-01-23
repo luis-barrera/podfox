@@ -42,6 +42,9 @@ import re
 from email.utils import parsedate
 from time import mktime
 
+# For YouTube channels and playlists
+import yt_podcast
+
 CONFIGURATION_DEFAULTS = {
     "podcast-directory": "~/Podcasts",
     "maxnum": 5000,
@@ -106,7 +109,10 @@ def import_feed(url, shortname=''):
     # configuration for this feed, will be written to file.
     feed = {}
     #get the feed.
-    d = feedparser.parse(url)
+    if yt_podcast.is_a_yt_resource(url):
+        d = yt_podcast.parse(url)
+    else:
+        d = feedparser.parse(url)
 
     if shortname:
         folder = get_folder(shortname)
