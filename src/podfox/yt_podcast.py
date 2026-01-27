@@ -3,6 +3,7 @@ import sys
 import requests
 import feedparser
 import urllib.request
+from time import strptime
 
 
 # All YouTube channels and playlists have a rss feed.
@@ -30,12 +31,11 @@ def parse(url: str) -> dict:
     # If a pure youtube url was provided, convert to a feed url
     yt_feed_url = get_feed_url_from_yt_url(url)
 
-
     original_feed = feedparser.parse(yt_feed_url)
 
     # The main podfox script needs these properties
     #   feed -> tittle (already)
-    #   entry -> published (already)
+    #   entry -> published (already, but needs to convert)
     #            links -> type (missing)
     #                     href (already)
     #            title (already)
@@ -44,10 +44,8 @@ def parse(url: str) -> dict:
         if hasattr(entry, 'links'):
             for link in entry.links:
                 link["type"] = "audio/mp3"
-
-    for entry in original_feed.entries:
-        print(entry.links)
-
+        if hasattr(entry, 'published'):
+            entry["published"] = strptime(entry.published, '%Y-%m-%dT%H:%M:%S%z')
 
     return original_feed
 

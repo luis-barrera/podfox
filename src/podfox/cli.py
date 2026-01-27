@@ -43,7 +43,13 @@ from email.utils import parsedate
 from time import mktime
 
 # For YouTube channels and playlists
-import yt_podcast
+import podfox.yt_podcast as yt_podcast
+
+try:
+    import yt_dlp
+    YT_DLP_AVAILABLE = True
+except ImportError:
+    YT_DLP_AVAILABLE = False
 
 CONFIGURATION_DEFAULTS = {
     "podcast-directory": "~/Podcasts",
@@ -204,10 +210,9 @@ def episodes_from_feed(d):
     for entry in d.entries:
         # convert publishing time to unix time, so that we can sort
         # this should be unix time, barring any timezone shenanigans
-        try:
-            date = mktime(parsedate(entry.published))
-        except TypeError:
-            continue
+        date = parse_date(entry)
+        if not date: continue
+
         if hasattr(entry, 'links'):
             for link in entry.links:
                 if not hasattr(link, 'type'):
@@ -224,7 +229,24 @@ def episodes_from_feed(d):
                         'listened':   False,
                         'published':  date
                         })
+
     return episodes
+
+
+def parse_date(entry):
+    try:
+        date = mktime(entry.published)
+        return date
+    except:
+        print("Error parsing date", entry.published)
+
+    try:
+        date = mktime(parsedate(entry.published))
+        return dategg
+    except Error as error:
+        print("Error parsing date", entry.published, ":", error)
+
+    return None
 
 
 def download_multiple(feed, maxnum):
@@ -240,18 +262,51 @@ def download_multiple(feed, maxnum):
 def download_single(folder, url):
     print(url)
     base = CONFIGURATION['podcast-directory']
-    r = requests.get(url.strip(), stream=True)
-    try:
-        filename = re.findall('filename="([^"]+)', r.headers['content-disposition'])[0]
-    except:
-        filename = get_filename_from_url(url)
-    print_green("{:s} downloading".format(filename))
-    with open(os.path.join(base, folder, filename), 'wb') as f:
-        for chunk in r.iter_content(chunk_size=1024**2):
-            f.write(chunk)
-    print("done.")
 
-    return filename
+    if yt_podcast.is_a_yt_resource(url):
+        if not YT_DLP_AVAILABLE:
+            raise ImportError(
+                    "yt-dlp is required for YouTube podcasts. "
+                    "Install with: pip install 'podfox[yt]'"
+            )
+
+        filename = ""
+        def progress_hook(d):
+            if d['status'] == 'finished':
+                filename = d.get('filename', '')
+
+        ydl_opts = {
+            'format': 'm4a/bestaudio/best',
+            'postprocessors': [{
+                'key': 'FFmpegExtractAudio',
+                'preferredcodec': 'm4a',
+            }],
+            'paths': {'home': f'{os.path.join(base, folder)}'},
+            'outtmpl': '%(title)s.%(ext)s',
+            'progress_hooks': [progress_hook],
+        }
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.download([url])
+
+        return filename
+
+    else:
+        r = requests.get(url.strip(), stream=True)
+        try:
+            filename = re.findall('filename="([^"]+)', r.headers['content-disposition'])[0]
+        except:
+            filename = get_filename_from_url(url)
+        print_green("{:s} downloading".format(filename))
+
+        with open(os.path.join(base, folder, filename), 'wb') as f:
+            for chunk in r.iter_content(chunk_size=1024**2):
+                f.write(chunk)
+
+        print("done.")
+
+        return filename
+
 
 def available_feeds():
     '''
