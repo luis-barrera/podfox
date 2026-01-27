@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+
+[project]
+name = "podfox"
+version = "0.1.2"
+description = "Podcatcher for the terminal"
+authors = [
+    {name = "Bastian Reitemeier", email = "mail@brtmr.de"},
+    {name = "Luis Barrera", email = "luisvaldovinosbarrera@gmail.com"},
+]
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "GPLv3"}
+keywords = ["podcast", "cli", "rss"]
+dependencies = [
+  # TODO: updates dependencies
+  "chardet==3.0.4",
+  "colorama==0.3.7",
+  "docopt==0.6.2",
+  "feedparser==6.0.11",
+  "requests==2.32.5",
+]
+
+
+[project.optional-dependencies]
+yt = [ "yt-dlp>=2025.12.08" ]
+
+
+[tool.setuptools]
+packages = []
+
+
+# TODO
+# [project.urls]
+# Homepage = "https://github.com/you/my-package"
+# Documentation = "https://my-package.readthedocs.io/"
+# "Bug Tracker" = "https://github.com/you/my-package/issues"
+
+# TODO
+# [project.optional-dependencies]
+# dev = ["pytest>=7.0", "black>=22.0", "flake8>=5.0"]
+# docs = ["sphinx>=5.0", "furo>=2022.9.0"]
+# test = ["pytest>=7.0", "pytest-cov>=4.0"]
+
+
+[project.scripts]
+podfox = "podfox.cli:main"
+

@@ -78,3 +78,4 @@ def get_feed_url_from_yt_url(url: str) -> str:
 
 def is_a_yt_resource(url: str) -> bool:
     return "youtube.com" in url
+

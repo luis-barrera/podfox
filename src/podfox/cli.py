@@ -48,6 +48,7 @@ import yt_podcast
 CONFIGURATION_DEFAULTS = {
     "podcast-directory": "~/Podcasts",
     "maxnum": 5000,
+    "maxage-days": 90,
     "mimetypes": [ "audio/aac",
                    "audio/ogg",
                    "audio/mpeg",
@@ -64,6 +65,7 @@ mimetypes = [
     'audio/x-mpeg',
     'video/mp4',
     'audio/x-m4a'
+    'audio/mp3',
 ]
 
 def print_err(err):
@@ -435,3 +437,6 @@ def main():
             for feed in available_feeds():
                 print_green('pruning {}'.format(feed['title']))
                 prune(feed, maxage)
+
+if __name__ == "__main__":
+    main()
